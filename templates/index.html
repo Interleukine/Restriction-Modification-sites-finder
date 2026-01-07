@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Analyse des Sites de Restriction REBASE</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background-color: #f4f4f9; }
+        .container { max-width: 1000px; margin: auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        h1 { color: #333; border-bottom: 2px solid #0056b3; padding-bottom: 10px; }
+        label { font-weight: bold; display: block; margin-top: 15px; color: #0056b3; }
+        textarea { width: 100%; height: 150px; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; margin-top: 5px; }
+        button { background-color: #0056b3; color: white; padding: 10px 15px; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; margin-top: 10px; }
+        button:hover { background-color: #004494; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; color: #333; }
+        .sequence-display { background-color: #e9ecef; padding: 15px; border-radius: 4px; margin-top: 15px; white-space: pre-wrap; word-wrap: break-word; font-family: 'Courier New', Courier, monospace; }
+        .results-count { margin-top: 20px; font-weight: bold; color: #28a745; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Analyse des Sites de Reconnaissance REBASE</h1>
+
+        <form method="POST">
+            <label for="sequence">Séquence d'ADN Cible (format brut, sans espaces ni retours à la ligne) :</label>
+            <textarea id="sequence" name="sequence" required>{{ sequence_cible }}</textarea>
+            <button type="submit">Rechercher les Sites</button>
+        </form>
+
+        {% if results is not none %}
+            <div class="results-count">
+                Résultats trouvés : {{ results|length }}
+            </div>
+
+            {% if sequence_cible %}
+                <h2>Séquence Analysée :</h2>
+                <div class="sequence-display">{{ sequence_cible }}</div>
+            {% endif %}
+
+            {% if results %}
+                <h2>Sites de Restriction/Méthylation Trouvés :</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Position (Index 1)</th>
+                            <th>Nom de l'Enzyme</th>
+                            <th>Séquence Reconnaissance</th>
+                            <th>Activité</th>
+                            <th>RM Type</th>
+                            <th>Organisme Source</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for result in results %}
+                        <tr>
+                            <td>{{ result.Position }}</td>
+                            <td>{{ result.Nom }}</td>
+                            <td>{{ result.Sequence_Reconnaissance }}</td>
+                            <td>{{ result.Activity_Type }}</td>
+                            <td>{{ result.RE_Type }}</td>
+                            <td>{{ result.Organisme }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p>Aucun site de reconnaissance n'a été trouvé dans la séquence cible.</p>
+            {% endif %}
+        {% endif %}
+    </div>
+</body>
+</html>
